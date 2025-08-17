@@ -1,0 +1,30 @@
+* {
+	color: aqua;
+	box-sizing: border-box;
+}
+
+.test {
+	border: 1px solid red
+}
+
+.container {
+	height: 80vh;
+}
+
+.gameDiv {
+	border: 1px solid green;
+}
+
+.tile {
+	padding: 5vw;
+	background-color: grey;
+	
+}
+.row {
+	display:flex;
+	justify-content:center;
+	align-items:center;
+}
+.tile:hover {
+	border: 3px solid green;
+}

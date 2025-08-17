@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Web Sprint 2 Challenge</title>
+  <style>
+    .widget {
+      padding: 0 0 0.5rem 0.65rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid black;
+      border-radius: 0.5rem;
+    }
+
+    .widget p {
+      font-size: 0.75rem;
+      font-style: italic;
+    }
+
+    .row>div {
+      display: inline-block;
+      background-color: lightgrey;
+      border: 1px solid grey;
+      width: 2rem;
+      height: 2rem;
+      cursor: pointer;
+    }
+
+    #outcome {
+      font-size: 3rem;
+    }
+
+  </style>
+</head>
+
+<body>
+  <h1>Web Sprint 2 Challenge </h1>
+  <p>❗ See the last script tag for instructions on completing your Challenge</p>
+  <!-- widgets start -->
+  <section class="widget">
+    <p>Click on a square! (this widget uses the mineSweeper function)</p>
+    <div class="row" id="row1">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="row" id="row2">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="row" id="row3">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <span id="outcome"></span>
+  </section>
+  <form class="widget">
+    <p>Type a ten-digit number! (this widget uses the normalizePhoneNumber function)</p>
+    <input type="text" id="phoneNumInput" maxlength="10" />
+    <span id="normalized"></span>
+  </form>
+  <!-- widgets end -->
+
+  <!-- The first script tag loads a library called lodash that helps with testing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+  <script id="challenge">
+    // In CHALLENGES 1-6 you will write JavaScript functions
+
+    // ❗ Functions are scaffolded for you, but are missing their parameters and bodies
+    // ❗ Do not rename the functions provided, and do not create any other script tags
+    // ❗ Do not modify the location of the two script tags in this document
+    // ❗ Debug properly using the Console
+
+    // 👉 CHALLENGE 1
+    function profileActivation( profileObject, reasonString ) {
+      // 🧠 profileActivation takes two arguments, profile and reason, which are an object and a string respectively
+      //  The reason arg is only used -and therefore required- to deactivate profiles, not to activate them
+      //  The profile arg has an `active` property holding a Boolean value
+      //    * If profile is active, profileActivation deactivates it and writes a `reason` prop holding the reason
+      //    * If profile is inactive, profileActivation activates it and deletes the `reason` prop from the object
+      //    * In both cases the updated profile object is returned
+      // 🧠 Edge cases:
+      //    * If the profile is inactive but its `reason` prop is **missing**, return the string "confirm status manually"
+      //    * If the profile is active but it has a `reason` prop, return the string "confirm status manually"
+      //    * If the profile is **missing** an `active` prop, return the string "impossible to ascertain status"
+      // 🌟 HINT: to confirm the existence of a prop, check that its value is not undefined
+
+      /* 
+      */
+      
+      // reasonString is only used to deactivate profiles. 
+      // profileObject.active holds a Boolean value
+
+      // Edge cases:
+
+      // If the profile is inactive but its `reason` prop is **missing**, return the string "confirm status manually"
+      let inactive = profileObject.active === false ;
+      let profileMissing = profileObject.active === undefined ;
+      let objectReasonMissing = profileObject.reason === undefined;
+      if ( inactive && objectReasonMissing ) {
+        return 'confirm status manually';
+      }
+      // If the profile is active but it has a `reason` prop, return the string "confirm status manually"
+      else if ( !inactive && !objectReasonMissing ) {
+        return 'confirm status manually' ;
+      } 
+      // If the profile is **missing** an `active` prop, return the string "impossible to ascertain status"
+      else if ( profileMissing ) {
+        return 'impossible to ascertain status'
+      }
+     // If profile is active, profileActivation deactivates it and writes a `reason` prop holding the reason
+     else if ( !inactive ) {
+      profileObject.active = false;
+      profileObject.reason = reasonString;
+     }
+
+      // If profile is inactive, profileActivation activates it and deletes the `reason` prop from the object
+     else if ( inactive ) {
+      profileObject.active = true;
+      delete profileObject.reason;
+     }
+     return profileObject
+      // In both cases the updated profile object is returned
+
+
+      
+    }
+
+    // 👉 CHALLENGE 2
+    function mineSweeper( gridArrayOfArrays , coordinatesX, coordinatesY ) {
+      // 🧠 mineSweeper takes a grid as its first argument, and coordinates x and y as the second and third args
+      //  The grid is an array of arrays in the following format: [["🟥","🟦","🟥"],["🟦","🟥","🟥"],["🟥","🟦","🟦"]]
+      //  Each subarray is a row of the grid, the first subarray being the top row:
+      //  [
+      //    ["🟥", "🟦", "🟥"],
+      //    ["🟦", "🟥", "🟥"],
+      //    ["🟥", "🟦", "🟦"]
+      //  ]
+      //  The coordinates x and y are numbers: either 1 or 2 or 3
+      //    * An x = 1 and y = 1 means the top-left square
+      //    * An x = 3 and y = 1 means the top-right square
+      //    * An x = 3 and y = 3 means the bottom-right square
+      //  Red squares are mines and blue squares are safe
+      //    * If mineSweeper is called with such coordinates that the player lands on red, return the string "🟥 💀"
+      //    * If the player lands on blue, return the string "🟦 🥳"
+      // 🧠 Edge cases:
+      //    * If the x or y coordinates are under 1 or over 3, return the string "invalid coordinates"
+      let invalidCoord = ( ( coordinatesX <= 0 || coordinatesX >= 4 ) || ( coordinatesY <= 0 || coordinatesY >= 4 ) )
+      if ( invalidCoord ) {
+        return 'invalid coordinates'
+      }
+      //  Each subarray is a row of the grid, the first subarray being the top row:
+      //  [
+      //    ["🟥", "🟦", "🟥"],
+      //    ["🟦", "🟥", "🟥"],
+      //    ["🟥", "🟦", "🟦"]
+      //  ]
+      let row1 = gridArrayOfArrays[0];
+      let row2 = gridArrayOfArrays[1];
+      let row3 = gridArrayOfArrays[2];
+
+      let win = "🟦"
+      let current = '';
+      /*
+      */
+      if ( coordinatesY === 1 ) {
+        for ( let i = 0; i < coordinatesX; i++ ) {
+        current = row1[i]
+      }
+    } else if ( coordinatesY === 2 ) {
+        for ( let i = 0; i < coordinatesX; i++ ) {
+        current = row2[i]
+      }
+    } else if ( coordinatesY === 3 ) {
+        for ( let i = 0; i < coordinatesX; i++ ) {
+        current = row3[i]
+      }
+    }
+    // If the player lands on blue, return the string "🟦 🥳"
+    if ( current === win ) {
+      return '🟦 🥳';
+    } else {
+      return '🟥 💀'
+    }
+  }
+
+    // 👉 CHALLENGE 3
+    function booleanize( object ) {
+      // 🧠 booleanize takes an object as its single argument, which can have any number of properties
+      // Loop over the properties and then return the object, after applying the following transformations:
+      for ( let key in object ) {
+        // If a value is null, the whole key-value pair must be deleted from the object
+        if ( object[key] === null ) {
+          delete object[key];
+        }
+        // If a value is the number zero, it must be transformed into the Boolean false
+        else if ( object[key] === 0 ) {
+          object[key] = false;
+        } 
+        // If a property name exceeds 9 characters, return the string "shorten all prop names to 9 chars or less"
+        else if ( key.length > 9) {
+          return 'shorten all prop names to 9 chars or less'
+        }
+        // If a value is the number one, it must be transformed into the Boolean true
+        else if ( object[key] === 1 ) {
+          object[key] = true
+        }
+
+      } return object;
+
+      // 🧠 Edge cases:
+      // 🌟 HINT: careful not to perform any unintended changes on the object
+    }
+
+    // 👉 CHALLENGE 4
+    function scrub( string, arrayOfWords ) {
+      // 🧠 scrub takes a string "text" as its first argument, and an array of forbidden words "forbidden" as its second
+      // Any word in the text included in the array of forbidden words is replaced with a word of equal length but made of lowcase "x"
+      // The scrubbed text is then returned from the function, as seen in the examples below
+      // No punctuation is used in the text
+      // 🧠 Examples of usage:
+      //    scrub("out of the silent planet", ["of", "silent"]) // returns "out xx the xxxxxx planet"
+      //    scrub("the ghost of the navigator", ["the"]) // returns "xxx ghost of xxx navigator"
+      //    scrub("aces high", ["high", "aces", "hearts"]) // returns "xxxx xxxx"
+      // 🌟 HINT: useful array methods to use are `push`, `indexOf`, `split`, `join`
+      let emptyString = Boolean(string) != true; 
+      let emptyArrayOfWords = Boolean(arrayOfWords[0]) != true;
+      // scrub("", ["high", "aces""]) // returns ""
+      // or scrub("lost somewhere in time", []) // returns "lost somewhere in time"
+      if ( emptyString || emptyArrayOfWords) {
+        return string;
+      }
+      // split the string into seperate words
+      let arrayOfStrings = string.split(' ')
+      // for loop to go through each array of words
+      for ( let i = 0; i < arrayOfStrings.length; i++) {
+        // checks to see if string word === restricted word
+        if ( arrayOfWords.includes(arrayOfStrings[i]) ) {
+
+          // for each letter in restricted word, replace it with x
+          let xString = '';
+          for ( let j = 0; j < arrayOfStrings[i].length; j++) {
+            xString += 'x'
+          } 
+          // replace arrayOfStrings[i] with xString
+          arrayOfStrings[i] = xString;
+        }
+      }
+      arrayOfStrings = arrayOfStrings.join(' ')
+      return arrayOfStrings;
+
+    }
+
+    // 👉 CHALLENGE 5
+    function normalizePhoneNumber( string ) {
+      // 🧠 normalizePhoneNumber takes a string as its only argument, representing a ten-digit number
+      // The function returns a string formatted as seen below
+      // 🧠 Examples of usage:
+      // normalizePhoneNumber("9876543210") // returns "(987) 654-3210"
+      // normalizePhoneNumber("1111111111") // returns "(111) 111-1111"
+      let arrayOfString = string.split('')
+      let properLength = arrayOfString.length === 10
+
+      // If the argument is of an incorrect length, return the string "type a 10-digit number"
+      if ( !properLength ) {
+        return 'type a 10-digit number'
+      }
+      let number = Number(string)
+      if ( isNaN(number) ) {
+        return 'invalid phone number'
+      } else {
+        let left = '('
+        let right = ')'
+        let space = ' '
+        let middle = '-'
+        let firstThree = arrayOfString.slice( 0, 3 ).join('')
+        let secondThree = arrayOfString.slice( 3, 6 ).join('')
+        let last = arrayOfString.slice( 6, 10 ).join('')
+        let newString = left + firstThree + right + space + secondThree + middle + last
+        return newString
+    } 
+      // 🧠 Edge cases:
+      //   * If the argument is of the correct length but any character is not an integer between 0 and 9, return "invalid phone number"
+      // 🌟 HINT: instead of looping over the number's digits, loop backwards over a template "(XXX) XXX-XXXX"
+      // 🌟 HINT: at each iteration, if the current character is an "X", replace it with the result of popping a digit from the number
+      // 🌟 HINT: if you'd rather loop forwards, use `shift` instead of `pop`
+  }
+
+    // 👉 CHALLENGE 6 (bonus, NOT graded)
+    function diceRolls() {
+      // 🌟 HINT: you need to keep track of the total number of throws, as well as how many sixes in a row
+      let throws = 0;
+      let sixes = 0;
+
+      // 🌟 HINT: research using `Math.random` to obtain a number from 1 to 6
+      let number = Math.floor( Math.random() * 6 ) + 1;
+
+      // 🌟 HINT: use `while(true)` to throw the dice indefinitely, but avoid an infinite loop by making sure to break out eventually
+      while ( sixes < 3 ) {
+        let number = Math.floor( Math.random() * 6 ) + 1;
+        if ( number === 6 ) {
+          sixes += 1;
+        }
+        throws ++
+        if ( sixes === 3 ) {
+          console.log('Finally, That took ' + throws + ' ' + 'throws.')
+          break;
+        }
+      }
+      
+      // 🧠 diceRolls takes no arguments and returns a number
+      // The function throws a six-sided dice until 3 sixes in a row are obtained
+      // The number of throws it took to obtain that third-in-a-row six is then returned from the function
+
+      // 🌟 HINT: use `while(true)` to throw the dice indefinitely, but avoid an infinite loop by making sure to break out eventually
+    }
+
+    diceRolls();
+
+    // 🧪 TESTS, do not make any changes below this line ===================
+    // 🧪 TESTS, do not make any changes below this line ===================
+    // 🧪 TESTS, do not make any changes below this line ===================
+    globalThis.challengeVersion = 1
+    globalThis.profileActivation = profileActivation
+    globalThis.mineSweeper = mineSweeper
+    globalThis.booleanize = booleanize
+    globalThis.scrub = scrub
+    globalThis.normalizePhoneNumber = normalizePhoneNumber
+
+    try {
+      runTests('CHALLENGE 1 - profileActivation', profileActivation, [
+        [[{}], 'impossible to ascertain status'],
+        [[{ active: true, reason: '' }], 'confirm status manually'],
+        [[{ active: true, reason: 'because' }], 'confirm status manually'],
+        [[{ active: false }], 'confirm status manually'],
+        [[{ active: true }, 'because'], { active: false, reason: 'because' }],
+        [[{ active: false, reason: 'because' }], { active: true }],
+      ])
+      runTests('CHALLENGE 2 - mineSweeper', mineSweeper, [
+        [[[["🟥", "🟦", "🟥"], ["🟦", "🟥", "🟥"], ["🟥", "🟦", "🟦"]], 0, 4], "invalid coordinates"],
+        [[[["🟥", "🟦", "🟥"], ["🟦", "🟥", "🟥"], ["🟥", "🟦", "🟦"]], 0, 1], "invalid coordinates"],
+        [[[["🟥", "🟦", "🟥"], ["🟦", "🟥", "🟥"], ["🟥", "🟦", "🟦"]], 1, 4], "invalid coordinates"],
+        [[[["🟦", "🟦", "🟥"], ["🟦", "🟦", "🟦"], ["🟦", "🟦", "🟥"]], 1, 1], "🟦 🥳"],
+        [[[["🟦", "🟥", "🟦"], ["🟦", "🟦", "🟦"], ["🟥", "🟦", "🟥"]], 2, 1], "🟥 💀"],
+        [[[["🟥", "🟦", "🟥"], ["🟥", "🟥", "🟦"], ["🟥", "🟥", "🟦"]], 3, 1], "🟥 💀"],
+        [[[["🟥", "🟦", "🟦"], ["🟥", "🟦", "🟥"], ["🟦", "🟦", "🟦"]], 1, 2], "🟥 💀"],
+        [[[["🟥", "🟥", "🟥"], ["🟥", "🟦", "🟥"], ["🟦", "🟥", "🟦"]], 2, 2], "🟦 🥳"],
+        [[[["🟥", "🟦", "🟦"], ["🟦", "🟥", "🟥"], ["🟥", "🟥", "🟦"]], 3, 2], "🟥 💀"],
+        [[[["🟥", "🟥", "🟥"], ["🟦", "🟦", "🟥"], ["🟥", "🟥", "🟦"]], 1, 3], "🟥 💀"],
+        [[[["🟥", "🟦", "🟥"], ["🟥", "🟥", "🟥"], ["🟥", "🟦", "🟥"]], 2, 3], "🟦 🥳"],
+        [[[["🟥", "🟥", "🟥"], ["🟦", "🟥", "🟥"], ["🟥", "🟥", "🟦"]], 3, 3], "🟦 🥳"],
+        [[[["🟥", "🟦", "🟦"], ["🟥", "🟥", "🟦"], ["🟥", "🟥", "🟥"]], 1, 1], "🟥 💀"],
+        [[[["🟥", "🟦", "🟦"], ["🟥", "🟥", "🟦"], ["🟥", "🟥", "🟥"]], 2, 2], "🟥 💀"],
+        [[[["🟥", "🟦", "🟦"], ["🟥", "🟥", "🟦"], ["🟥", "🟥", "🟥"]], 3, 3], "🟥 💀"],
+      ])
+      runTests('CHALLENGE 3 - booleanize', booleanize, [
+        [[{ bad1: null }], {}],
+        [[{ bad1: null, bad2: null }], {}],
+        [[{ '0123456789': 1 }], 'shorten all prop names to 9 chars or less'],
+        [[{ a: 1, b: 1 }], { a: true, b: true }],
+        [[{ a: 0, b: 0 }], { a: false, b: false }],
+        [[{ a: 1, b: 0, c: null, d: 'Lady Gaga' }], { a: true, b: false, d: 'Lady Gaga' }],
+      ])
+      runTests('CHALLENGE 4 - scrub', scrub, [
+        [["out of the silent planet", ["of", "silent"]], "out xx the xxxxxx planet"],
+        [["out of the silent planet", ["of", "planet"]], "out xx the silent xxxxxx"],
+        [["the ghost of the navigator", ["the"]], "xxx ghost of xxx navigator"],
+        [["lost somewhere in time", []], "lost somewhere in time"],
+        [["aces high", ["high", "aces", "hearts"]], "xxxx xxxx"],
+        [["", ["high", "aces"]], ""],
+      ])
+      runTests('CHALLENGE 5 - normalizePhoneNumber', normalizePhoneNumber, [
+        [["1234567890"], "(123) 456-7890"],
+        [["1111111111"], "(111) 111-1111"],
+        [["9876543210"], "(987) 654-3210"],
+        [[""], "type a 10-digit number"],
+        [["x"], "type a 10-digit number"],
+        [["987654321"], "type a 10-digit number"],
+        [["98765432100"], "type a 10-digit number"],
+        [["987654321x"], "invalid phone number"],
+        [["x876543210"], "invalid phone number"],
+        [["98765x3210"], "invalid phone number"],
+      ])
+      console.log('\nCHALLENGE 6 does not have auto tests')
+      function runTests(testName, func, tests) {
+        let results = []
+        tests.forEach(test => {
+          const originalArgsList = _.cloneDeep(test[0])
+          const argsList = test[0]
+          const expected = test[1]
+          const actual = func.apply(null, argsList)
+          results.push([argsList, expected, actual, originalArgsList])
+        })
+        console.log('\n' + testName)
+        if (results.every(result => _.isEqual(result[1], result[2]))) console.log('\t✅ All tests pass')
+        else if (results.every(result => !_.isEqual(result[1], result[2]))) console.log('\t❌ All tests fail')
+        else results.forEach((result, idx) => {
+          if (_.isEqual(result[1], result[2])) console.log(`\t✅ Test ${idx + 1} passes`)
+          else console.log(`\t❌ Test ${idx + 1} fails:
+        ${func.name}(${result[3].map(JSON.stringify)})
+        👉 should return ${JSON.stringify(result[1])}
+        👉 but returns ${JSON.stringify(result[2])}`)
+        })
+      }
+      const gridElems = [Array.from(row1.children), Array.from(row2.children), Array.from(row3.children)]
+      const squares = ["🟥", "🟦"]
+      let grid = [[], [], []]
+      gridElems.forEach((row, idxRow) => {
+        row.forEach((square, idxSquare) => {
+          const emoji = squares[Math.floor(Math.random() * 2)]
+          grid[idxRow].push(emoji)
+          if (emoji === squares[0]) square.style.backgroundColor = '#ffecec'
+          else square.style.backgroundColor = '#f2f2ff'
+          square.onclick = () => {
+            const x = idxSquare + 1
+            const y = idxRow + 1
+            console.log(`\nYou clicked coordinates [${x}, ${y}]`)
+            outcome.textContent = mineSweeper(grid, x, y)
+          }
+        })
+      })
+      phoneNumInput.oninput = evt => {
+        normalized.textContent = normalizePhoneNumber(evt.target.value)
+      }
+    } catch (err) { console.error(err.stack) }
+  </script>
+</body>
+
+</html>
